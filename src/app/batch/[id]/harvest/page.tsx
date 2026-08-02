@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { HarvestFlow } from "@/components/HarvestFlow";
-import { findBatch } from "@/lib/mock";
+import { getBatch } from "@/lib/db/queries";
 
 export default async function HarvestPage({
   params,
@@ -8,8 +8,11 @@ export default async function HarvestPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const batch = findBatch(id);
+  const batch = await getBatch(id);
   if (!batch) notFound();
+
+  // Nothing to harvest twice.
+  if (batch.status !== "active") redirect(`/batch/${batch.batchCode}`);
 
   return <HarvestFlow batch={batch} />;
 }

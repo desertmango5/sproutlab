@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { findBatch } from "@/lib/mock";
+import { getBatch } from "@/lib/db/queries";
+import { dayCount } from "@/lib/db/types";
 import { stage } from "@/lib/stages";
 
 /**
@@ -15,19 +16,17 @@ export default async function TimelinePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const batch = findBatch(id);
+  const batch = await getBatch(id);
   if (!batch) notFound();
-
-  const sown = new Date(batch.sownAt);
 
   return (
     <div className="mx-auto w-full max-w-[720px] px-5 pt-6 pb-16 sm:px-8 sm:pt-10">
       <header className="flex items-center justify-between">
         <Link
-          href={`/batch/${batch.batchId}`}
+          href={`/batch/${batch.batchCode}`}
           className="text-[13px] text-faint transition-colors hover:text-dim"
         >
-          ← {batch.batchId}
+          ← {batch.batchCode}
         </Link>
         <span className="label-micro">Timeline</span>
       </header>
@@ -36,53 +35,57 @@ export default async function TimelinePage({
         {batch.variety}
       </h1>
 
-      <div className="mt-9 grid gap-4 sm:grid-cols-2">
-        {batch.events.map((event, i) => {
-          const s = stage(event.stage);
-          const at = new Date(event.at);
-          const day =
-            Math.floor((at.getTime() - sown.getTime()) / 86_400_000) + 1;
+      {batch.events.length === 0 ? (
+        <p className="mt-9 text-[14px] text-faint">
+          No stages recorded yet.
+        </p>
+      ) : (
+        <div className="mt-9 grid gap-4 sm:grid-cols-2">
+          {batch.events.map((event, i) => {
+            const s = stage(event.stage);
+            const day = dayCount(batch.sownAt, new Date(event.enteredAt));
 
-          return (
-            <figure
-              key={event.stage}
-              data-stage={event.stage}
-              className="rise card overflow-hidden"
-              style={{ animationDelay: `${80 + i * 70}ms` }}
-            >
-              {/* Photo frame — full-bleed, nothing competing with it */}
-              <div
-                className="relative aspect-[4/3] w-full"
-                style={{
-                  background:
-                    "radial-gradient(120% 90% at 50% 8%, var(--stage-glow) 0%, transparent 70%), var(--color-surface-2)",
-                }}
+            return (
+              <figure
+                key={event.stage}
+                data-stage={event.stage}
+                className="rise card overflow-hidden"
+                style={{ animationDelay: `${80 + i * 70}ms` }}
               >
-                <span className="label-micro absolute bottom-3 left-4">
-                  Awaiting photo
-                </span>
-                {event.photos > 1 && (
-                  <span className="tnum absolute right-4 bottom-3 text-[11px] text-faint">
-                    +{event.photos - 1}
-                  </span>
-                )}
-              </div>
-
-              <figcaption className="flex items-baseline justify-between px-4 py-3.5">
-                <span
-                  className="text-[14px] font-medium"
-                  style={{ color: "var(--stage-accent)" }}
+                {/* Photo frame — full-bleed, nothing competing with it */}
+                <div
+                  className="relative aspect-[4/3] w-full"
+                  style={{
+                    background:
+                      "radial-gradient(120% 90% at 50% 8%, var(--stage-glow) 0%, transparent 70%), var(--color-surface-2)",
+                  }}
                 >
-                  {s.label}
-                </span>
-                <span className="tnum text-[11px] tracking-wider text-faint">
-                  DAY {day}
-                </span>
-              </figcaption>
-            </figure>
-          );
-        })}
-      </div>
+                  <span className="label-micro absolute bottom-3 left-4">
+                    {event.photos > 0 ? "Photo" : "Awaiting photo"}
+                  </span>
+                  {event.photos > 1 && (
+                    <span className="tnum absolute right-4 bottom-3 text-[11px] text-faint">
+                      +{event.photos - 1}
+                    </span>
+                  )}
+                </div>
+
+                <figcaption className="flex items-baseline justify-between px-4 py-3.5">
+                  <span
+                    className="text-[14px] font-medium"
+                    style={{ color: "var(--stage-accent)" }}
+                  >
+                    {s.label}
+                  </span>
+                  <span className="tnum text-[11px] tracking-wider text-faint">
+                    DAY {day}
+                  </span>
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

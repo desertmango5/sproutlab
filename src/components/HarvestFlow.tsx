@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Field } from "@/components/ui/Field";
 import { Rating } from "@/components/ui/Rating";
-import { batchCost, type Batch } from "@/lib/mock";
+import { PhotoPicker } from "@/components/ui/PhotoPicker";
+import { uploadPhotos } from "@/lib/photos";
+import { logHarvest } from "@/app/batch/[id]/harvest/actions";
+import type { Batch } from "@/lib/db/types";
 
 function Readout({
   label,
@@ -18,9 +22,7 @@ function Readout({
   return (
     <div className="flex flex-col gap-1.5 border-t border-line-soft pt-3.5">
       <span className="label-micro">{label}</span>
-      <span
-        className={`tnum text-[17px] ${accent ? "text-amber" : "text-ink"}`}
-      >
+      <span className={`tnum text-[17px] ${accent ? "text-amber" : "text-ink"}`}>
         {value}
       </span>
     </div>
@@ -28,21 +30,59 @@ function Readout({
 }
 
 export function HarvestFlow({ batch }: { batch: Batch }) {
+  const router = useRouter();
   const [step, setStep] = useState(0);
-  const [photos, setPhotos] = useState(0);
+  const [files, setFiles] = useState<File[]>([]);
   const [grams, setGrams] = useState("");
   const [overall, setOverall] = useState<number | null>(null);
   const [flavor, setFlavor] = useState<number | null>(null);
   const [impressions, setImpressions] = useState("");
   const [lesson, setLesson] = useState("");
   const [carry, setCarry] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const weight = Number.parseFloat(grams);
   const ready = Number.isFinite(weight) && weight > 0;
 
-  const cost = batchCost(batch);
-  const perGram = ready ? cost.total / weight : 0;
+  const totalCost = (batch.seedCost ?? 0) + (batch.mediumCost ?? 0);
+  const hasCost = batch.seedCost !== null || batch.mediumCost !== null;
+  const perGram = ready && hasCost ? totalCost / weight : null;
   const multiple = ready ? weight / batch.seedGrams : 0;
+
+  async function submit() {
+    setSaving(true);
+    setError(null);
+
+    try {
+      const uploaded = await uploadPhotos(files, batch.id, "harvest");
+
+      const result = await logHarvest({
+        batchId: batch.id,
+        varietyId: batch.varietyId,
+        methodId: batch.methodId,
+        grams: weight,
+        overall,
+        flavor,
+        impressions,
+        lesson,
+        carry,
+        photoPaths: uploaded.map((u) => u.path),
+      });
+
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      setStep(2);
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div
@@ -50,9 +90,9 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
       className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-5 pt-6 pb-10 sm:px-8"
     >
       <header className="flex items-center justify-between">
-        <span className="label-micro">Harvest · Tray {batch.trayId}</span>
+        <span className="label-micro">Harvest · Tray {batch.tray}</span>
         <Link
-          href={`/batch/${batch.batchId}`}
+          href={`/batch/${batch.batchCode}`}
           aria-label="Cancel harvest"
           className="text-[18px] leading-none text-faint transition-colors hover:text-dim"
         >
@@ -71,28 +111,9 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
               {`A photo of ${batch.variety} as it stands. Once the tray’s cut, this shot is gone.`}
             </p>
 
-            <div className="mt-9 grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                onClick={() => setPhotos((p) => p + 1)}
-                className="h-14 rounded-xl border border-line-soft bg-surface-2 text-[15px] text-dim transition-colors hover:border-line"
-              >
-                Camera
-              </button>
-              <button
-                type="button"
-                onClick={() => setPhotos((p) => p + 1)}
-                className="h-14 rounded-xl border border-line-soft bg-surface-2 text-[15px] text-dim transition-colors hover:border-line"
-              >
-                Library
-              </button>
+            <div className="mt-9">
+              <PhotoPicker files={files} onChange={setFiles} accent="amber" />
             </div>
-
-            {photos > 0 && (
-              <p className="tnum mt-5 text-[14px] text-amber">
-                ✓ {photos} photo{photos > 1 ? "s" : ""} added
-              </p>
-            )}
           </section>
         )}
 
@@ -183,21 +204,18 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
               {batch.variety} harvested
             </h1>
             <p className="mt-3 text-[14px] text-dim">
-              Tray {batch.trayId} is now open.
+              Tray {batch.tray} is now open.
             </p>
 
             <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-5">
               <Readout label="Weight" value={`${weight.toFixed(1)} g`} accent />
               <Readout label="Yield" value={`${multiple.toFixed(1)}× seed`} />
               <Readout label="Days" value={String(batch.day)} />
-              <Readout
-                label="Overall"
-                value={overall ? `${overall}/10` : "—"}
-              />
+              <Readout label="Overall" value={overall ? `${overall}/10` : "—"} />
               <Readout label="Flavor" value={flavor ? `${flavor}/10` : "—"} />
               <Readout
                 label="Cost"
-                value={`$${perGram.toFixed(3)}/g`}
+                value={perGram === null ? "—" : `$${perGram.toFixed(3)}/g`}
               />
             </div>
 
@@ -210,17 +228,21 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
         )}
       </div>
 
+      {error && (
+        <p className="mt-6 rounded-xl border border-alert/30 bg-alert/8 p-4 text-[13px] text-alert">
+          {error}
+        </p>
+      )}
+
       <footer className="sticky bottom-0 mt-10 bg-bg pt-4 pb-1">
         {step === 0 && (
-          <div className="flex gap-2.5">
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="h-14 flex-1 rounded-2xl bg-amber text-[15px] font-medium text-[#20160a] transition-opacity hover:opacity-90"
-            >
-              {photos > 0 ? "Continue" : "Skip photo"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className="h-14 w-full rounded-2xl bg-amber text-[15px] font-medium text-[#20160a] transition-opacity hover:opacity-90"
+          >
+            {files.length > 0 ? "Continue" : "Skip photo"}
+          </button>
         )}
 
         {step === 1 && (
@@ -228,17 +250,18 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
             <button
               type="button"
               onClick={() => setStep(0)}
-              className="h-14 rounded-2xl border border-line-soft px-6 text-[15px] text-dim transition-colors hover:border-line"
+              disabled={saving}
+              className="h-14 rounded-2xl border border-line-soft px-6 text-[15px] text-dim transition-colors hover:border-line disabled:opacity-50"
             >
               Back
             </button>
             <button
               type="button"
-              disabled={!ready}
-              onClick={() => setStep(2)}
+              disabled={!ready || saving}
+              onClick={submit}
               className="h-14 flex-1 rounded-2xl bg-amber text-[15px] font-medium text-[#20160a] transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-faint"
             >
-              Log harvest
+              {saving ? "Saving…" : "Log harvest"}
             </button>
           </div>
         )}

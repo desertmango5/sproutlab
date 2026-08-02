@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Field } from "@/components/ui/Field";
 import { Segmented } from "@/components/ui/Segmented";
 import { PickList } from "@/components/ui/PickList";
-import { MEDIUMS, SUPPLIERS, VARIETIES, carriedNotes } from "@/lib/mock";
+import { createBatch } from "@/app/batch/new/actions";
+import type { Note } from "@/lib/db/types";
 import { stage } from "@/lib/stages";
 
 const TRAYS = ["A", "B"] as const;
@@ -36,26 +37,73 @@ function NumberInput({
   );
 }
 
-export function NewBatchForm({ tray }: { tray: "A" | "B" }) {
+export function NewBatchForm({
+  tray,
+  varieties,
+  mediums,
+  suggestedCode,
+  notesByVariety,
+  takenTrays,
+}: {
+  tray: "A" | "B";
+  varieties: string[];
+  mediums: string[];
+  suggestedCode: string;
+  notesByVariety: Record<string, Note[]>;
+  takenTrays: ("A" | "B")[];
+}) {
   const now = new Date();
   const [trayId, setTrayId] = useState<"A" | "B">(tray);
   const [variety, setVariety] = useState<string | null>(null);
-  const [medium, setMedium] = useState<string | null>("Coco fiber");
-  const [supplier, setSupplier] = useState<string | null>(null);
-  const [lot, setLot] = useState("");
+  const [medium, setMedium] = useState<string | null>(
+    mediums.includes("Coco fiber") ? "Coco fiber" : null,
+  );
   const [seed, setSeed] = useState("");
-  const [coco, setCoco] = useState("");
+  const [mediumGrams, setMediumGrams] = useState("");
   const [soaked, setSoaked] = useState<(typeof SOAKED)[number]>("No");
   const [soakHours, setSoakHours] = useState("");
-  const [date, setDate] = useState(now.toISOString().slice(0, 10));
-  const [time, setTime] = useState(
-    now.toTimeString().slice(0, 5), // 24-hour
+  const [date, setDate] = useState(
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`,
   );
-  const [batchId, setBatchId] = useState("MG-029"); // auto-suggested, editable
+  const [time, setTime] = useState(now.toTimeString().slice(0, 5)); // 24-hour
+  const [batchCode, setBatchCode] = useState(suggestedCode);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const notes = variety ? carriedNotes(variety) : [];
-  const ready = Boolean(variety && seed && medium);
+  const notes = variety ? (notesByVariety[variety] ?? []) : [];
+  const trayTaken = takenTrays.includes(trayId);
+  const seedGrams = Number.parseFloat(seed);
+  const ready =
+    Boolean(variety) &&
+    Number.isFinite(seedGrams) &&
+    seedGrams > 0 &&
+    Boolean(batchCode.trim()) &&
+    !trayTaken;
+
+  async function submit() {
+    if (!variety) return;
+    setSaving(true);
+    setError(null);
+
+    const result = await createBatch({
+      batchCode: batchCode.trim(),
+      tray: trayId,
+      varietyName: variety,
+      mediumName: medium,
+      sownAt: `${date}T${time}`,
+      seedGrams,
+      mediumGrams: Number.parseFloat(mediumGrams) || null,
+      soaked: soaked === "Yes",
+      soakHours: Number.parseFloat(soakHours) || null,
+    });
+
+    // A successful create redirects, so reaching here means it failed.
+    if (result?.error) {
+      setError(result.error);
+      setSaving(false);
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-[560px] px-5 pt-6 pb-10 sm:px-8 sm:pt-10">
@@ -76,7 +124,7 @@ export function NewBatchForm({ tray }: { tray: "A" | "B" }) {
       <div className="mt-10 flex flex-col gap-7">
         <Field label="Variety">
           <PickList
-            options={VARIETIES}
+            options={varieties}
             value={variety}
             onChange={setVariety}
             placeholder="Choose a variety…"
@@ -108,8 +156,9 @@ export function NewBatchForm({ tray }: { tray: "A" | "B" }) {
                   >
                     <p className="text-[14px] leading-relaxed">{n.body}</p>
                     <p className="tnum mt-2 text-[11px] tracking-wider text-faint">
-                      {stage(n.stage).label.toUpperCase()} · {n.from} ·{" "}
-                      {n.at.slice(0, 10)}
+                      {(n.stage ? stage(n.stage).label : "General").toUpperCase()}
+                      {n.fromBatch && ` · ${n.fromBatch}`} ·{" "}
+                      {n.createdAt.slice(0, 10)}
                     </p>
                   </li>
                 ))}
@@ -118,12 +167,15 @@ export function NewBatchForm({ tray }: { tray: "A" | "B" }) {
           </div>
         )}
 
-        <Field label="Tray">
+        <Field
+          label="Tray"
+          hint={trayTaken ? "already in use" : undefined}
+        >
           <Segmented options={TRAYS} value={trayId} onChange={setTrayId} />
         </Field>
 
         <Field label="Tray ID" hint="suggested">
-          <NumberInput value={batchId} onChange={setBatchId} />
+          <NumberInput value={batchCode} onChange={setBatchCode} />
         </Field>
 
         <div className="grid grid-cols-2 gap-4">
@@ -171,38 +223,37 @@ export function NewBatchForm({ tray }: { tray: "A" | "B" }) {
         </Field>
 
         <Field label="Growing medium">
-          <PickList options={MEDIUMS} value={medium} onChange={setMedium} />
+          <PickList options={mediums} value={medium} onChange={setMedium} />
         </Field>
 
         <Field label="Medium weight" hint="dry">
           <NumberInput
-            value={coco}
-            onChange={setCoco}
+            value={mediumGrams}
+            onChange={setMediumGrams}
             suffix="g"
             placeholder="0"
           />
         </Field>
-
-        <Field label="Supplier" hint="optional">
-          <PickList
-            options={SUPPLIERS}
-            value={supplier}
-            onChange={setSupplier}
-          />
-        </Field>
-
-        <Field label="Seed lot" hint="optional">
-          <NumberInput value={lot} onChange={setLot} placeholder="—" />
-        </Field>
       </div>
+
+      {error && (
+        <p className="mt-6 rounded-xl border border-alert/30 bg-alert/8 p-4 text-[13px] text-alert">
+          {error}
+        </p>
+      )}
 
       <div className="sticky bottom-0 mt-10 bg-bg pt-4 pb-1">
         <button
           type="button"
-          disabled={!ready}
+          disabled={!ready || saving}
+          onClick={submit}
           className="h-14 w-full rounded-2xl bg-chloro text-[15px] font-medium text-[#06210a] transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-faint"
         >
-          Sow tray {trayId}
+          {saving
+            ? "Sowing…"
+            : trayTaken
+              ? `Tray ${trayId} is in use`
+              : `Sow tray ${trayId}`}
         </button>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Batch } from "@/lib/mock";
+import type { Batch } from "@/lib/db/types";
 import { STAGES, stage } from "@/lib/stages";
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -24,9 +24,7 @@ export function TrayCard({ batch, delay = 0 }: { batch: Batch; delay?: number })
 
   // Tapping a tray goes to whatever is due. If nothing is, it opens the batch.
   const href =
-    action.kind === "none" ? `/batch/${batch.batchId}` : "/check-in";
-
-  const photos = batch.events.reduce((n, e) => n + e.photos, 0);
+    action.kind === "none" ? `/batch/${batch.batchCode}` : "/check-in";
 
   return (
     <Link
@@ -37,9 +35,9 @@ export function TrayCard({ batch, delay = 0 }: { batch: Batch; delay?: number })
     >
       {/* Identity */}
       <div className="flex items-baseline justify-between">
-        <span className="label-micro">Tray {batch.trayId}</span>
+        <span className="label-micro">Tray {batch.tray}</span>
         <span className="tnum text-[11px] tracking-wider text-faint">
-          {batch.batchId}
+          {batch.batchCode}
         </span>
       </div>
 
@@ -80,7 +78,7 @@ export function TrayCard({ batch, delay = 0 }: { batch: Batch; delay?: number })
           label="Last pH"
           value={batch.lastPh === null ? "—" : batch.lastPh.toFixed(1)}
         />
-        <Stat label="Photos" value={String(photos)} />
+        <Stat label="Photos" value={String(batch.photos)} />
       </div>
 
       {/* What this card does when you tap it */}

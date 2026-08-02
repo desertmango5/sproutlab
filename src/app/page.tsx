@@ -1,11 +1,15 @@
 import { TrayCard } from "@/components/TrayCard";
 import { EmptyTrayCard } from "@/components/EmptyTrayCard";
-import { ACTIVE_BATCHES } from "@/lib/mock";
+import { listActiveBatches } from "@/lib/db/queries";
+import { signOut } from "@/app/auth/actions";
+import { currentSession } from "@/lib/db/types";
 
 const TRAYS = ["A", "B"] as const;
 const SECTIONS = ["Batches", "Varieties", "Supplies", "Costs"];
 
-export default function Dashboard() {
+export default async function Dashboard() {
+  const batches = await listActiveBatches();
+
   const now = new Date();
   const stamp = now
     .toLocaleDateString("en-US", {
@@ -14,7 +18,6 @@ export default function Dashboard() {
       month: "short",
     })
     .toUpperCase();
-  const session = now.getHours() < 12 ? "AM" : "PM";
 
   return (
     <div className="mx-auto w-full max-w-[900px] px-5 pt-8 pb-16 sm:px-8 sm:pt-14">
@@ -24,7 +27,7 @@ export default function Dashboard() {
           Sprout<span className="text-chloro">Lab</span>
         </span>
         <span className="tnum text-[11px] tracking-wider text-faint">
-          {stamp} · {session}
+          {stamp} · {currentSession(now)}
         </span>
       </header>
 
@@ -35,18 +38,18 @@ export default function Dashboard() {
         >
           <h1 className="label-micro">Active trays</h1>
           <span className="label-micro">
-            {ACTIVE_BATCHES.length} of {TRAYS.length}
+            {batches.length} of {TRAYS.length}
           </span>
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2 sm:gap-5">
-          {TRAYS.map((trayId, i) => {
-            const batch = ACTIVE_BATCHES.find((b) => b.trayId === trayId);
+          {TRAYS.map((tray, i) => {
+            const batch = batches.find((b) => b.tray === tray);
             const delay = 120 + i * 90;
             return batch ? (
-              <TrayCard key={trayId} batch={batch} delay={delay} />
+              <TrayCard key={tray} batch={batch} delay={delay} />
             ) : (
-              <EmptyTrayCard key={trayId} trayId={trayId} delay={delay} />
+              <EmptyTrayCard key={tray} trayId={tray} delay={delay} />
             );
           })}
         </div>
@@ -66,6 +69,14 @@ export default function Dashboard() {
             {s}
           </a>
         ))}
+        <form action={signOut} className="ml-auto">
+          <button
+            type="submit"
+            className="text-[13px] text-faint transition-colors duration-200 hover:text-dim"
+          >
+            Sign out
+          </button>
+        </form>
       </nav>
     </div>
   );
