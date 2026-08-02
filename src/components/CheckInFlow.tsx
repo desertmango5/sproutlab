@@ -343,7 +343,17 @@ function TrayStep({
         {/* Stage advance lives here because this is when you'd notice */}
         {next && (
           <div className="border-t border-line-soft pt-7">
-            {!advancing ? (
+            {next.id === "harvest" ? (
+              /* Harvest isn't a stage flip — it's a form, and the photo
+                 has to happen before the cut. */
+              <Link
+                href={`/batch/${batch.batchId}/harvest`}
+                className="flex w-full items-center justify-between"
+              >
+                <span className="text-[14px] text-dim">Ready to harvest?</span>
+                <span className="text-[14px] text-amber">Harvest →</span>
+              </Link>
+            ) : !advancing ? (
               <button
                 type="button"
                 onClick={() => setAdvancing(true)}

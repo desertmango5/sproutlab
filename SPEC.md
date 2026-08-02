@@ -199,7 +199,8 @@ One responsive layout, good on both desktop and phone — not two designs.
 ## Build order
 
 1. **Design direction** — a real screen, not adjectives ✅
-2. **Static screens** — dashboard, check-in, batch detail, timeline, with fake
-   data. Clickable, no database. Change is free at this stage
+2. **Static screens** — dashboard, check-in, batch detail, timeline, new batch,
+   harvest, with fake data. Clickable, no database. Change is free at this
+   stage ✅
 3. **Wire to Supabase** — schema, RLS, auth, storage
 4. **PWA + deploy**

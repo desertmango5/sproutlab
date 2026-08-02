@@ -218,6 +218,24 @@ export const VARIETIES = [
 export const SUPPLIERS = ["True Leaf Market", "Johnny's", "Botanical Interests"];
 export const MEDIUMS = ["Coco fiber", "Hemp mat", "Potting mix"];
 
+/**
+ * Costs derive from consumable purchases, never typed per batch.
+ * 11 lb coco block at $21.50 → 4990 g.
+ */
+export const COCO_COST_PER_GRAM = 21.5 / 4990;
+
+/** Seed cost per gram, from the most recent purchase of that variety. */
+export const SEED_COST_PER_GRAM: Record<string, number> = {
+  "Black Oil Sunflower": 0.011,
+  "Red Acre Cabbage": 0.09,
+};
+
+export function batchCost(batch: Batch) {
+  const seed = (SEED_COST_PER_GRAM[batch.variety] ?? 0) * batch.seedGrams;
+  const medium = COCO_COST_PER_GRAM * batch.cocoGrams;
+  return { seed, medium, total: seed + medium };
+}
+
 export const CUP_FRACTIONS = [
   "¼",
   "½",

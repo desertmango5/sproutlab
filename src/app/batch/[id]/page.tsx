@@ -161,6 +161,17 @@ export default async function BatchPage({
         <span className="text-dim">→</span>
       </Link>
 
+      {/* Only offered once the tray is under light */}
+      {batch.stage === "light" && (
+        <Link
+          href={`/batch/${batch.batchId}/harvest`}
+          className="rise mt-3 flex h-14 items-center justify-center rounded-2xl bg-amber text-[15px] font-medium text-[#20160a] transition-opacity hover:opacity-90"
+          style={{ animationDelay: "110ms" }}
+        >
+          Harvest this tray
+        </Link>
+      )}
+
       <section className="rise mt-12" style={{ animationDelay: "140ms" }}>
         <h2 className="label-micro">Stages</h2>
         <StageTrack batch={batch} />
