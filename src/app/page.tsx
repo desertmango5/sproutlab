@@ -1,65 +1,72 @@
-import Image from "next/image";
+import { TrayCard } from "@/components/TrayCard";
+import { EmptyTrayCard } from "@/components/EmptyTrayCard";
+import { ACTIVE_BATCHES } from "@/lib/mock";
 
-export default function Home() {
+const TRAYS = ["A", "B"] as const;
+const SECTIONS = ["Batches", "Varieties", "Supplies", "Costs"];
+
+export default function Dashboard() {
+  const now = new Date();
+  const stamp = now
+    .toLocaleDateString("en-US", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    })
+    .toUpperCase();
+  const session = now.getHours() < 12 ? "AM" : "PM";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="mx-auto w-full max-w-[900px] px-5 pt-8 pb-16 sm:px-8 sm:pt-14">
+      {/* Masthead */}
+      <header className="rise flex items-baseline justify-between">
+        <span className="text-[15px] font-medium tracking-[-0.02em]">
+          Sprout<span className="text-chloro">Lab</span>
+        </span>
+        <span className="tnum text-[11px] tracking-wider text-faint">
+          {stamp} · {session}
+        </span>
+      </header>
+
+      <section className="mt-12 sm:mt-16">
+        <div
+          className="rise flex items-baseline justify-between"
+          style={{ animationDelay: "60ms" }}
+        >
+          <h1 className="label-micro">Active trays</h1>
+          <span className="label-micro">
+            {ACTIVE_BATCHES.length} of {TRAYS.length}
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 sm:gap-5">
+          {TRAYS.map((trayId, i) => {
+            const batch = ACTIVE_BATCHES.find((b) => b.trayId === trayId);
+            const delay = 120 + i * 90;
+            return batch ? (
+              <TrayCard key={trayId} batch={batch} delay={delay} />
+            ) : (
+              <EmptyTrayCard key={trayId} trayId={trayId} delay={delay} />
+            );
+          })}
         </div>
-      </main>
+      </section>
+
+      {/* Everything else stays out of the way until experience promotes it */}
+      <nav
+        className="rise mt-14 flex flex-wrap gap-x-7 gap-y-3 border-t border-line-soft pt-6"
+        style={{ animationDelay: "320ms" }}
+      >
+        {SECTIONS.map((s) => (
+          <a
+            key={s}
+            href="#"
+            className="text-[13px] text-faint transition-colors duration-200 hover:text-dim"
+          >
+            {s}
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }

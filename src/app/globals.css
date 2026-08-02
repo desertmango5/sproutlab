@@ -1,26 +1,170 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   SproutLab design tokens
+   The chrome is clinical. The color comes from the plants.
+   ============================================================ */
+
+@theme {
+  /* Surfaces — near-black, cool-shifted, lifted in small steps */
+  --color-bg: #08090b;
+  --color-surface: #0f1113;
+  --color-surface-2: #16191c;
+  --color-line: #23272b;
+  --color-line-soft: #191d20;
+
+  /* Text */
+  --color-ink: #eceff1;
+  --color-dim: #9ba3ab;
+  --color-faint: #646c74;
+
+  /* Chlorophyll — reflected ~550nm, not the default UI green */
+  --color-chloro: oklch(0.86 0.176 128);
+  --color-chloro-deep: oklch(0.62 0.13 128);
+
+  /* Harvest warmth + alert */
+  --color-amber: #e5b355;
+  --color-alert: #ff6b5a;
+
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --radius-card: 18px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ============================================================
+   Stage luminance
+   A tray's card carries the light the tray is actually getting.
+   Germination and blackout sit dark; light glows; harvest warms.
+   ============================================================ */
+
+[data-stage] {
+  --stage-glow: transparent;
+  --stage-accent: var(--color-dim);
+  --stage-lift: 0;
+}
+[data-stage="sow"] {
+  --stage-accent: #7f8b95;
+  --stage-glow: color-mix(in oklab, #7f8b95 9%, transparent);
+  --stage-lift: 0.35;
+}
+[data-stage="germination"] {
+  --stage-accent: #6f7a86;
+  --stage-glow: color-mix(in oklab, #6f7a86 6%, transparent);
+  --stage-lift: 0.15;
+}
+[data-stage="blackout"] {
+  --stage-accent: #5c6672;
+  --stage-glow: color-mix(in oklab, #5c6672 5%, transparent);
+  --stage-lift: 0;
+}
+[data-stage="light"] {
+  --stage-accent: var(--color-chloro);
+  --stage-glow: color-mix(in oklab, var(--color-chloro) 16%, transparent);
+  --stage-lift: 1;
+}
+[data-stage="harvest"] {
+  --stage-accent: var(--color-amber);
+  --stage-glow: color-mix(in oklab, var(--color-amber) 18%, transparent);
+  --stage-lift: 1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+  }
+
+  /* Every measurement in the app aligns. Numbers must not wobble. */
+  .tnum {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  ::selection {
+    background: var(--color-chloro);
+    color: #06210a;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Micro label — the instrument-panel voice */
+  .label-micro {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+  }
+
+  .card {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-soft);
+    overflow: hidden;
+    transition:
+      border-color 0.4s ease,
+      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* The tray's light, spilling from the top of its card */
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: -1px -1px auto -1px;
+    height: 62%;
+    background: radial-gradient(
+      120% 100% at 50% 0%,
+      var(--stage-glow) 0%,
+      transparent 72%
+    );
+    opacity: calc(0.45 + (var(--stage-lift) * 0.55));
+    pointer-events: none;
+    z-index: -1;
+    transition: opacity 0.6s ease;
+  }
+
+  .card:hover {
+    border-color: var(--color-line);
+  }
+
+  /* Stage progression, read as five segments of an instrument scale */
+  .seg {
+    height: 2px;
+    flex: 1;
+    border-radius: 1px;
+    background: var(--color-line);
+    transition: background 0.4s ease;
+  }
+  .seg[data-on="true"] {
+    background: var(--stage-accent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
