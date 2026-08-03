@@ -269,6 +269,66 @@ export async function carriedNotesByVariety(): Promise<Record<string, Note[]>> {
 }
 
 // ============================================================
+// Consumables
+// ============================================================
+
+export type Purchase = {
+  id: string;
+  kind: "seed" | "medium" | "other";
+  /** Variety name, medium name, or free-text label. */
+  what: string;
+  supplier: string | null;
+  lot: string | null;
+  grams: number | null;
+  price: number;
+  purchasedOn: string;
+  /** Null when the purchase has no weight to divide by. */
+  costPerGram: number | null;
+};
+
+export async function listPurchases(): Promise<Purchase[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("consumable_purchases")
+    .select(
+      "id, kind, label, lot, grams, price, purchased_on, varieties ( name ), mediums ( name ), suppliers ( name )",
+    )
+    .order("purchased_on", { ascending: false });
+
+  if (error) throw new Error(`Loading supplies failed: ${error.message}`);
+
+  type RawPurchase = {
+    id: string;
+    kind: "seed" | "medium" | "other";
+    label: string | null;
+    lot: string | null;
+    grams: number | null;
+    price: number;
+    purchased_on: string;
+    varieties: { name: string } | null;
+    mediums: { name: string } | null;
+    suppliers: { name: string } | null;
+  };
+
+  return (data as unknown as RawPurchase[]).map((p) => {
+    const grams = p.grams === null ? null : Number(p.grams);
+    const price = Number(p.price);
+    return {
+      id: p.id,
+      kind: p.kind,
+      what: p.varieties?.name ?? p.mediums?.name ?? p.label ?? "—",
+      supplier: p.suppliers?.name ?? null,
+      lot: p.lot,
+      grams,
+      price,
+      purchasedOn: p.purchased_on,
+      costPerGram: grams && grams > 0 ? price / grams : null,
+    };
+  });
+}
+
+// ============================================================
 // Lookups
 // ============================================================
 

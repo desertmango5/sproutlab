@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TrayCard } from "@/components/TrayCard";
 import { EmptyTrayCard } from "@/components/EmptyTrayCard";
 import { listActiveBatches } from "@/lib/db/queries";
@@ -5,7 +6,12 @@ import { signOut } from "@/app/auth/actions";
 import { currentSession } from "@/lib/db/types";
 
 const TRAYS = ["A", "B"] as const;
-const SECTIONS = ["Batches", "Varieties", "Supplies", "Costs"];
+const SECTIONS = [
+  { label: "Batches", href: null },
+  { label: "Varieties", href: null },
+  { label: "Supplies", href: "/supplies" },
+  { label: "Costs", href: null },
+];
 
 export default async function Dashboard() {
   const batches = await listActiveBatches();
@@ -60,15 +66,25 @@ export default async function Dashboard() {
         className="rise mt-14 flex flex-wrap gap-x-7 gap-y-3 border-t border-line-soft pt-6"
         style={{ animationDelay: "320ms" }}
       >
-        {SECTIONS.map((s) => (
-          <a
-            key={s}
-            href="#"
-            className="text-[13px] text-faint transition-colors duration-200 hover:text-dim"
-          >
-            {s}
-          </a>
-        ))}
+        {SECTIONS.map((s) =>
+          s.href ? (
+            <Link
+              key={s.label}
+              href={s.href}
+              className="text-[13px] text-dim transition-colors duration-200 hover:text-ink"
+            >
+              {s.label}
+            </Link>
+          ) : (
+            <span
+              key={s.label}
+              className="cursor-default text-[13px] text-faint/50"
+              title="Not built yet"
+            >
+              {s.label}
+            </span>
+          ),
+        )}
         <form action={signOut} className="ml-auto">
           <button
             type="submit"
