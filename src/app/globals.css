@@ -83,6 +83,24 @@
     overscroll-behavior-y: none;
   }
 
+  /* Installed on a phone the app runs full-bleed, so it has to keep
+     clear of the notch and the home indicator itself. */
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* Full height, minus whatever the status bar already took. */
+  .min-h-app {
+    min-height: calc(100dvh - env(safe-area-inset-top));
+  }
+
+  /* Sticky footers sit above the home indicator, not under it. */
+  .safe-b {
+    padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  }
+
   /* Every measurement in the app aligns. Numbers must not wobble. */
   .tnum {
     font-family: var(--font-mono);

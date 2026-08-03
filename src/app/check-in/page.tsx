@@ -8,7 +8,7 @@ export default async function CheckInPage() {
 
   if (batches.length === 0) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col justify-center px-5 sm:px-8">
+      <div className="mx-auto flex min-h-app w-full max-w-[560px] flex-col justify-center px-5 sm:px-8">
         <h1 className="text-[28px] leading-[1.1] font-medium tracking-[-0.025em]">
           Nothing growing right now
         </h1>

@@ -87,7 +87,7 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
   return (
     <div
       data-stage="harvest"
-      className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-5 pt-6 pb-10 sm:px-8"
+      className="mx-auto flex min-h-app w-full max-w-[560px] flex-col px-5 pt-6 pb-10 sm:px-8"
     >
       <header className="flex items-center justify-between">
         <span className="label-micro">Harvest · Tray {batch.tray}</span>
@@ -234,7 +234,7 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
         </p>
       )}
 
-      <footer className="sticky bottom-0 mt-10 bg-bg pt-4 pb-1">
+      <footer className="safe-b sticky bottom-0 mt-10 bg-bg pt-4">
         {step === 0 && (
           <button
             type="button"

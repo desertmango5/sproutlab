@@ -242,7 +242,7 @@ export function NewBatchForm({
         </p>
       )}
 
-      <div className="sticky bottom-0 mt-10 bg-bg pt-4 pb-1">
+      <div className="safe-b sticky bottom-0 mt-10 bg-bg pt-4">
         <button
           type="button"
           disabled={!ready || saving}

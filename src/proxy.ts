@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+// The worker and its offline fallback must load without a session, or the
+// app can't tell you why it's blank.
+const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/sw.js"];
 
 export default async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

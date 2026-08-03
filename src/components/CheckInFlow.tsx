@@ -117,7 +117,7 @@ export function CheckInFlow({
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col px-5 pt-6 pb-10 sm:px-8">
+    <div className="mx-auto flex min-h-app w-full max-w-[560px] flex-col px-5 pt-6 pb-10 sm:px-8">
       {/* Progress */}
       <header className="flex items-center justify-between">
         <span className="label-micro">{session} check-in</span>
@@ -190,7 +190,7 @@ export function CheckInFlow({
       )}
 
       {/* Advance */}
-      <footer className="sticky bottom-0 mt-10 bg-bg pt-4 pb-1">
+      <footer className="safe-b sticky bottom-0 mt-10 bg-bg pt-4">
         {done ? (
           <Link
             href="/"

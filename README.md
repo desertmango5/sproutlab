@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SproutLab
 
-## Getting Started
+Grow records for a small indoor farm.
 
-First, run the development server:
+Two 1020 microgreen trays today; a 12-cell propagation tank and a 17-site
+NFT system later, once they've been run for real. See [SPEC.md](SPEC.md)
+for the decisions behind the design.
+
+## Stack
+
+Next.js 16 · React 19 · Tailwind v4 · TypeScript · Supabase (Postgres, auth,
+storage) · installable PWA · deployed on Vercel.
+
+## Running locally
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in your Supabase URL and publishable key
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app requires a signed-in user for everything except `/login`. Create the
+account from the Supabase dashboard under Authentication → Users; there is no
+public sign-up, by design.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The schema lives in [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql).
+Run it once in the Supabase SQL Editor. It creates the tables, row level
+security policies, the private `batch-photos` storage bucket, and seeds the
+lookup tables.
 
-## Learn More
+Row level security gives any signed-in user full access — Michael and Kelly
+share one account — and denies anonymous requests entirely.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploying
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Push to GitHub
+2. Import the repository in Vercel
+3. Add both variables from `.env.example` under Settings → Environment Variables
+4. Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The build requires no other configuration.
 
-## Deploy on Vercel
+## Icons
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+App icons are generated from a single vector source:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+node scripts/make-icons.mjs
+```
+
+## Notes
+
+- All measurements are set in tabular figures, so columns of numbers align
+- A tray card carries the light that tray is actually receiving — germination
+  and blackout render dark, light glows, harvest is warmest
+- The service worker never caches page data. Offline shows an offline page
+  rather than a stale reading

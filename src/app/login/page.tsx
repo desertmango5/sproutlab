@@ -10,7 +10,7 @@ export default function LoginPage() {
   const [state, action, pending] = useActionState(signIn, initial);
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[400px] flex-col justify-center px-6 pb-20">
+    <div className="mx-auto flex min-h-app w-full max-w-[400px] flex-col justify-center px-6 pb-20">
       <div className="rise">
         <span className="text-[17px] font-medium tracking-[-0.02em]">
           Sprout<span className="text-chloro">Lab</span>
