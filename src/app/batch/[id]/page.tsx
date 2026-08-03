@@ -157,7 +157,8 @@ export default async function BatchPage({
         <div>
           <div className="text-[15px] font-medium">Photo timeline</div>
           <div className="tnum mt-1 text-[13px] text-faint">
-            {batch.photos} photos · {batch.events.length} stages
+            {batch.photos} photo{batch.photos === 1 ? "" : "s"} ·{" "}
+            {batch.events.length} stage{batch.events.length === 1 ? "" : "s"}
           </div>
         </div>
         <span className="text-dim">→</span>
@@ -262,7 +263,10 @@ export default async function BatchPage({
       <section className="rise mt-12" style={{ animationDelay: "320ms" }}>
         <h2 className="label-micro">Batch</h2>
         <div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3">
-          <Fact label="Sown" value={batch.sownAt.slice(0, 16).replace("T", " ")} />
+          <Fact
+            label="Sown"
+            value={`${when(batch.sownAt).date} · ${when(batch.sownAt).time}`}
+          />
           <Fact label="Seed" value={`${batch.seedGrams} g`} />
           <Fact
             label="Soak"
