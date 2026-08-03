@@ -57,3 +57,6 @@ node scripts/make-icons.mjs
   and blackout render dark, light glows, harvest is warmest
 - The service worker never caches page data. Offline shows an offline page
   rather than a stale reading
+- Dates, sessions and day counts resolve in the farm's timezone
+  (`America/Phoenix`), never the server's — Vercel runs in UTC, which would
+  otherwise roll the app over to tomorrow every afternoon
