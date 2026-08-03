@@ -1,7 +1,8 @@
 import type { StageId } from "@/lib/stages";
+import type { SessionId } from "@/lib/time";
 
 export type Person = "Michael" | "Kelly";
-export type SessionId = "AM" | "PM";
+export type { SessionId };
 
 export type NextAction =
   | { kind: "due"; label: string }
@@ -67,15 +68,5 @@ export type Batch = {
 
 export type Lookup = { id: string; name: string };
 
-/** Days since sowing, counting the sow day as day 1. */
-export function dayCount(sownAt: string, now = new Date()): number {
-  const sown = new Date(sownAt);
-  const days = Math.floor(
-    (now.getTime() - sown.getTime()) / 86_400_000,
-  );
-  return Math.max(1, days + 1);
-}
-
-export function currentSession(now = new Date()): SessionId {
-  return now.getHours() < 12 ? "AM" : "PM";
-}
+// Dates and sessions are farm-timezone concerns, not server-clock ones.
+export { dayCount, farmSession as currentSession } from "@/lib/time";

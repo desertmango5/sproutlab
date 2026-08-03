@@ -3,7 +3,7 @@ import { TrayCard } from "@/components/TrayCard";
 import { EmptyTrayCard } from "@/components/EmptyTrayCard";
 import { listActiveBatches } from "@/lib/db/queries";
 import { signOut } from "@/app/auth/actions";
-import { currentSession } from "@/lib/db/types";
+import { farmSession, farmStamp } from "@/lib/time";
 
 const TRAYS = ["A", "B"] as const;
 const SECTIONS = [
@@ -17,13 +17,7 @@ export default async function Dashboard() {
   const batches = await listActiveBatches();
 
   const now = new Date();
-  const stamp = now
-    .toLocaleDateString("en-US", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-    })
-    .toUpperCase();
+  const stamp = farmStamp(now);
 
   return (
     <div className="mx-auto w-full max-w-[900px] px-5 pt-8 pb-16 sm:px-8 sm:pt-14">
@@ -33,7 +27,7 @@ export default async function Dashboard() {
           Sprout<span className="text-chloro">Lab</span>
         </span>
         <span className="tnum text-[11px] tracking-wider text-faint">
-          {stamp} · {currentSession(now)}
+          {stamp} · {farmSession(now)}
         </span>
       </header>
 

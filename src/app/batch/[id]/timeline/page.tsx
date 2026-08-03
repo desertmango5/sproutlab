@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBatch } from "@/lib/db/queries";
-import { dayCount } from "@/lib/db/types";
+import { dayCount } from "@/lib/time";
 import { stage } from "@/lib/stages";
 
 /**

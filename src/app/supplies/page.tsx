@@ -22,8 +22,9 @@ function Row({ purchase }: { purchase: Purchase }) {
   const meta = [
     purchase.supplier,
     purchase.lot,
-    new Date(`${purchase.purchasedOn}T00:00`)
-      .toLocaleDateString("en-US", { day: "numeric", month: "short" })
+    // Stored as a plain date, so it's formatted without a timezone at all.
+    new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", timeZone: "UTC" })
+      .format(new Date(`${purchase.purchasedOn}T00:00:00Z`))
       .toUpperCase(),
   ].filter(Boolean);
 

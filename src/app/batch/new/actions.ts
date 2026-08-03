@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { farmWallTimeToUtc } from "@/lib/time";
 
 export type NewBatchPayload = {
   batchCode: string;
@@ -121,7 +122,7 @@ export async function createBatch(
       method_id: method.id,
       variety_id: variety.id,
       tray: payload.tray,
-      sown_at: new Date(payload.sownAt).toISOString(),
+      sown_at: farmWallTimeToUtc(payload.sownAt).toISOString(),
       seed_grams: payload.seedGrams,
       soaked: payload.soaked,
       soak_hours: payload.soaked ? payload.soakHours : null,
@@ -152,7 +153,7 @@ export async function createBatch(
   const { error: stageError } = await supabase.from("batch_stages").insert({
     batch_id: batch.id,
     stage: "sow",
-    entered_at: new Date(payload.sownAt).toISOString(),
+    entered_at: farmWallTimeToUtc(payload.sownAt).toISOString(),
   });
   if (stageError) return { error: `Stage: ${stageError.message}` };
 

@@ -3,19 +3,9 @@ import { notFound } from "next/navigation";
 import { getBatch } from "@/lib/db/queries";
 import type { Batch } from "@/lib/db/types";
 import { STAGES, stage } from "@/lib/stages";
+import { farmDateTime } from "@/lib/time";
 
-function when(iso: string) {
-  const d = new Date(iso);
-  return {
-    date: d
-      .toLocaleDateString("en-US", { day: "numeric", month: "short" })
-      .toUpperCase(),
-    time: d.toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
-  };
-}
+const when = farmDateTime;
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (

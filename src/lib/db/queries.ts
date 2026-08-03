@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import type { StageId } from "@/lib/stages";
+import { farmDate } from "@/lib/time";
 import {
   currentSession,
   dayCount,
@@ -20,7 +21,7 @@ import {
  */
 export async function nextAction(now = new Date()): Promise<NextAction> {
   const supabase = await createClient();
-  const today = now.toISOString().slice(0, 10);
+  const today = farmDate(now);
 
   const { data } = await supabase
     .from("check_ins")
