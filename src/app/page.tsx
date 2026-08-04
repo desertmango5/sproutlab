@@ -4,6 +4,7 @@ import { EmptyTrayCard } from "@/components/EmptyTrayCard";
 import { listActiveBatches } from "@/lib/db/queries";
 import { signOut } from "@/app/auth/actions";
 import { farmSession, farmStamp } from "@/lib/time";
+import { BUILT_AT, COMMIT, COMMIT_URL } from "@/lib/version";
 
 const TRAYS = ["A", "B"] as const;
 const SECTIONS = [
@@ -79,14 +80,33 @@ export default async function Dashboard() {
             </span>
           ),
         )}
-        <form action={signOut} className="ml-auto">
-          <button
-            type="submit"
-            className="text-[13px] text-faint transition-colors duration-200 hover:text-dim"
-          >
-            Sign out
-          </button>
-        </form>
+        <div className="ml-auto flex items-center gap-5">
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="text-[13px] text-faint transition-colors duration-200 hover:text-dim"
+            >
+              Sign out
+            </button>
+          </form>
+
+          {/* Which build you're looking at — the answer to "did my fix ship?" */}
+          {COMMIT_URL ? (
+            <a
+              href={COMMIT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={BUILT_AT ? `Built ${BUILT_AT}` : undefined}
+              className="tnum text-[11px] tracking-wider text-faint/60 transition-colors duration-200 hover:text-dim"
+            >
+              {COMMIT}
+            </a>
+          ) : (
+            <span className="tnum text-[11px] tracking-wider text-faint/60">
+              {COMMIT}
+            </span>
+          )}
+        </div>
       </nav>
     </div>
   );

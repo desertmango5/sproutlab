@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // The worker and its offline fallback must load without a session, or the
 // app can't tell you why it's blank.
-const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/sw.js"];
+const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/sw.js", "/version"];
 
 export default async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
