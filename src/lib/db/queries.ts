@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import type { StageId } from "@/lib/stages";
-import { farmDate } from "@/lib/time";
+import { farmDate, farmWallTimeToUtc } from "@/lib/time";
 import {
   currentSession,
   dayCount,
@@ -18,20 +18,39 @@ import {
 /**
  * Check-ins are recorded once per session for the whole farm, not per tray,
  * so this answers "what's outstanding right now" for every card at once.
+ *
+ * A session can only be missed if something was already growing when it
+ * began — sowing a tray at two in the afternoon doesn't retroactively owe
+ * you that morning's check-in.
  */
 export async function nextAction(now = new Date()): Promise<NextAction> {
   const supabase = await createClient();
   const today = farmDate(now);
 
-  const { data } = await supabase
-    .from("check_ins")
-    .select("session")
-    .eq("occurred_on", today);
+  const [checkIns, oldest] = await Promise.all([
+    supabase.from("check_ins").select("session").eq("occurred_on", today),
+    supabase
+      .from("batches")
+      .select("sown_at")
+      .eq("status", "active")
+      .order("sown_at", { ascending: true })
+      .limit(1),
+  ]);
 
-  const done = new Set((data ?? []).map((r) => r.session as SessionId));
+  const earliestSown = oldest.data?.[0]?.sown_at as string | undefined;
+  if (!earliestSown) return { kind: "none", label: "Nothing growing" };
+
+  const done = new Set(
+    (checkIns.data ?? []).map((r) => r.session as SessionId),
+  );
   const session = currentSession(now);
+  const sownAt = new Date(earliestSown);
 
-  if (session === "PM" && !done.has("AM")) {
+  /** A session is missable only if a tray predates the start of it. */
+  const startedBefore = (wall: string) =>
+    sownAt < farmWallTimeToUtc(`${today}T${wall}`);
+
+  if (session === "PM" && !done.has("AM") && startedBefore("00:00")) {
     return { kind: "missed", label: "Missed AM check-in" };
   }
   if (!done.has(session)) {
