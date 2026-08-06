@@ -28,13 +28,13 @@ export function Stepper({
         type="button"
         onClick={() => onChange(clamp(value - step))}
         aria-label="Decrease"
-        className="h-14 w-14 shrink-0 rounded-xl border border-line-soft bg-surface-2 text-[20px] text-dim transition-colors hover:border-line active:bg-surface"
+        className="h-11 w-11 shrink-0 rounded-[10px] border border-line-soft bg-surface-2 text-[16px] text-dim transition-colors hover:border-line active:bg-surface"
       >
         −
       </button>
 
-      <div className="flex flex-1 items-baseline justify-center gap-1.5 rounded-xl border border-line-soft bg-surface-2">
-        <span className="tnum text-[26px] font-medium text-ink">
+      <div className="flex flex-1 items-baseline justify-center gap-1.5 rounded-[10px] border border-line-soft bg-surface-2">
+        <span className="tnum text-[22px] font-medium text-ink">
           {value.toFixed(1)}
         </span>
         {suffix && <span className="label-micro">{suffix}</span>}
@@ -44,7 +44,7 @@ export function Stepper({
         type="button"
         onClick={() => onChange(clamp(value + step))}
         aria-label="Increase"
-        className="h-14 w-14 shrink-0 rounded-xl border border-line-soft bg-surface-2 text-[20px] text-dim transition-colors hover:border-line active:bg-surface"
+        className="h-11 w-11 shrink-0 rounded-[10px] border border-line-soft bg-surface-2 text-[16px] text-dim transition-colors hover:border-line active:bg-surface"
       >
         +
       </button>

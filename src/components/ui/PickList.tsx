@@ -42,7 +42,7 @@ export function PickList({
             setDraft("");
             setAdding(false);
           }}
-          className="h-13 rounded-xl bg-chloro px-5 text-[14px] font-medium text-[#06210a]"
+          className="h-13 rounded-xl bg-accent px-5 text-[14px] font-medium text-accent-ink"
         >
           Add
         </button>

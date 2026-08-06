@@ -120,7 +120,7 @@ export function SupplyForm({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="h-13 w-full rounded-2xl border border-line-soft text-[14px] text-dim transition-colors hover:border-line"
+        className="h-13 w-full rounded-xl border border-line-soft text-[14px] text-dim transition-colors hover:border-line"
       >
         Log a purchase
       </button>
@@ -128,7 +128,7 @@ export function SupplyForm({
   }
 
   return (
-    <div className="rounded-2xl border border-line-soft bg-surface p-5 sm:p-6">
+    <div className="rounded-xl border border-line-soft bg-surface p-5 sm:p-6">
       <div className="flex items-baseline justify-between">
         <span className="label-micro">New purchase</span>
         <button
@@ -235,13 +235,13 @@ export function SupplyForm({
           {error}
         </p>
       )}
-      {result && <p className="mt-5 text-[13px] text-chloro">{result}</p>}
+      {result && <p className="mt-5 text-[13px] text-accent">{result}</p>}
 
       <button
         type="button"
         disabled={!ready || saving}
         onClick={submit}
-        className="mt-6 h-13 w-full rounded-2xl bg-chloro text-[15px] font-medium text-[#06210a] transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-faint"
+        className="mt-6 h-13 w-full rounded-xl bg-accent text-[14px] font-medium text-accent-ink transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-faint"
       >
         {saving ? "Saving…" : "Log purchase"}
       </button>

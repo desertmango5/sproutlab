@@ -13,7 +13,7 @@ export default function LoginPage() {
     <div className="mx-auto flex min-h-app w-full max-w-[400px] flex-col justify-center px-6 pb-20">
       <div className="rise">
         <span className="text-[17px] font-medium tracking-[-0.02em]">
-          Sprout<span className="text-chloro">Lab</span>
+          Sprout<span className="text-accent">Lab</span>
         </span>
         <p className="mt-3 text-[14px] text-faint">
           Grow records for a small indoor farm.
@@ -52,7 +52,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={pending}
-          className="mt-2 h-14 rounded-2xl bg-chloro text-[15px] font-medium text-[#06210a] transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="mt-2 h-[46px] rounded-xl bg-accent text-[14px] font-medium text-accent-ink transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {pending ? "Signing in…" : "Sign in"}
         </button>

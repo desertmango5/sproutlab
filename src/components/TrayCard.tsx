@@ -19,7 +19,7 @@ export function TrayCard({ batch, delay = 0 }: { batch: Batch; delay?: number })
     action.kind === "missed"
       ? "text-alert"
       : action.kind === "due"
-        ? "text-chloro"
+        ? "text-accent"
         : "text-faint";
 
   // Tapping a tray goes to whatever is due. If nothing is, it opens the batch.

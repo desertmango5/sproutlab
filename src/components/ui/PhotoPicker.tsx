@@ -9,11 +9,11 @@ import { useRef } from "react";
 export function PhotoPicker({
   files,
   onChange,
-  accent = "chloro",
+  accent = "accent",
 }: {
   files: File[];
   onChange: (files: File[]) => void;
-  accent?: "chloro" | "amber";
+  accent?: "accent" | "amber";
 }) {
   const cameraRef = useRef<HTMLInputElement>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
@@ -23,7 +23,7 @@ export function PhotoPicker({
     onChange([...files, ...Array.from(list)]);
   };
 
-  const tone = accent === "amber" ? "text-amber" : "text-chloro";
+  const tone = accent === "amber" ? "text-amber" : "text-accent";
 
   return (
     <div className="flex flex-col gap-2.5">

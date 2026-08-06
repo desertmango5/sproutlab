@@ -7,24 +7,31 @@
 
 @theme {
   /* Surfaces — near-black, cool-shifted, lifted in small steps */
-  --color-bg: #08090b;
-  --color-surface: #0f1113;
-  --color-surface-2: #16191c;
-  --color-line: #23272b;
-  --color-line-soft: #191d20;
+  --color-bg: #060708;
+  --color-surface: #131619;
+  --color-surface-2: #1c2024;
+  --color-line: #2f353b;
+  --color-line-soft: #20252a;
 
   /* Text */
-  --color-ink: #eceff1;
-  --color-dim: #9ba3ab;
-  --color-faint: #646c74;
+  --color-ink: #f6f8f9;
+  --color-dim: #b9c2c9;
+  --color-faint: #8a949c;
 
-  /* Chlorophyll — reflected ~550nm, not the default UI green */
+  /* Chlorophyll — reflected ~550nm, not the default UI green.
+     Drives the stage-luminance system: plant state, never chrome. */
   --color-chloro: oklch(0.86 0.176 128);
   --color-chloro-deep: oklch(0.62 0.13 128);
 
+  /* UI affordance accent: primary actions, selection, what's due.
+     Currently the sRGB twin of --color-chloro, kept as its own token so
+     the two meanings can diverge without hunting down call sites. */
+  --color-accent: #afe65d;
+  --color-accent-ink: #06210a;
+
   /* Harvest warmth + alert */
-  --color-amber: #e5b355;
-  --color-alert: #ff6b5a;
+  --color-amber: #e8b458;
+  --color-alert: #ff7a68;
 
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;

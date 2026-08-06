@@ -25,7 +25,7 @@ export default async function Dashboard() {
       {/* Masthead */}
       <header className="rise flex items-baseline justify-between">
         <span className="text-[15px] font-medium tracking-[-0.02em]">
-          Sprout<span className="text-chloro">Lab</span>
+          Sprout<span className="text-accent">Lab</span>
         </span>
         <span className="tnum text-[11px] tracking-wider text-faint">
           {stamp} · {farmSession(now)}

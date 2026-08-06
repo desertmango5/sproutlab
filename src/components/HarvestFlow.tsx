@@ -87,7 +87,7 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
   return (
     <div
       data-stage="harvest"
-      className="mx-auto flex min-h-app w-full max-w-[560px] flex-col px-5 pt-6 pb-10 sm:px-8"
+      className="mx-auto w-full max-w-[560px] px-5 pt-6 pb-10 sm:px-8"
     >
       <header className="flex items-center justify-between">
         <span className="label-micro">Harvest · Tray {batch.tray}</span>
@@ -100,7 +100,7 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
         </Link>
       </header>
 
-      <div className="flex-1 pt-10">
+      <div className="pt-10">
         {/* The photo comes first. After the cut there is nothing to photograph. */}
         {step === 0 && (
           <section className="rise">
@@ -128,16 +128,21 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
 
             <div className="mt-10 flex flex-col gap-8">
               <Field label="Harvest weight">
+                {/* Number and unit sit together — the input is sized to its
+                    content rather than stretching the unit to the far edge. */}
                 <div className="flex h-16 items-center rounded-xl border border-line-soft bg-surface-2 px-5 focus-within:border-line">
-                  <input
-                    autoFocus
-                    value={grams}
-                    onChange={(e) => setGrams(e.target.value)}
-                    inputMode="decimal"
-                    placeholder="0"
-                    className="tnum w-full bg-transparent text-[28px] font-medium text-ink placeholder:text-faint focus:outline-none"
-                  />
-                  <span className="label-micro ml-2 shrink-0">g</span>
+                  <div className="flex items-baseline gap-2">
+                    <input
+                      autoFocus
+                      value={grams}
+                      onChange={(e) => setGrams(e.target.value)}
+                      inputMode="decimal"
+                      placeholder="0"
+                      style={{ width: `${Math.max(1, grams.length)}ch` }}
+                      className="tnum bg-transparent text-[28px] font-medium text-ink placeholder:text-faint focus:outline-none"
+                    />
+                    <span className="label-micro">g</span>
+                  </div>
                 </div>
                 {ready && (
                   <p className="tnum text-[12px] text-faint">
@@ -146,11 +151,25 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
                 )}
               </Field>
 
-              <Field label="Overall" hint="1–10">
+              <Field
+                label="Overall"
+                hint={
+                  <span className="tnum text-[13px] text-amber">
+                    {overall === null ? "—" : `${overall}/10`}
+                  </span>
+                }
+              >
                 <Rating value={overall} onChange={setOverall} />
               </Field>
 
-              <Field label="Flavor" hint="1–10">
+              <Field
+                label="Flavor"
+                hint={
+                  <span className="tnum text-[13px] text-amber">
+                    {flavor === null ? "—" : `${flavor}/10`}
+                  </span>
+                }
+              >
                 <Rating value={flavor} onChange={setFlavor} />
               </Field>
 
@@ -234,12 +253,12 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
         </p>
       )}
 
-      <footer className="safe-b sticky bottom-0 mt-10 bg-bg pt-4">
+      <footer className="safe-b sticky bottom-0 mt-9 bg-bg pt-4">
         {step === 0 && (
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="h-14 w-full rounded-2xl bg-amber text-[15px] font-medium text-[#20160a] transition-opacity hover:opacity-90"
+            className="h-[46px] w-full rounded-xl bg-amber text-[14px] font-medium text-[#20160a] transition-opacity hover:opacity-90"
           >
             {files.length > 0 ? "Continue" : "Skip photo"}
           </button>
@@ -251,7 +270,7 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
               type="button"
               onClick={() => setStep(0)}
               disabled={saving}
-              className="h-14 rounded-2xl border border-line-soft px-6 text-[15px] text-dim transition-colors hover:border-line disabled:opacity-50"
+              className="h-[46px] rounded-xl border border-line-soft px-6 text-[14px] text-dim transition-colors hover:border-line disabled:opacity-50"
             >
               Back
             </button>
@@ -259,7 +278,7 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
               type="button"
               disabled={!ready || saving}
               onClick={submit}
-              className="h-14 flex-1 rounded-2xl bg-amber text-[15px] font-medium text-[#20160a] transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-faint"
+              className="h-[46px] flex-1 rounded-xl bg-amber text-[14px] font-medium text-[#20160a] transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-faint"
             >
               {saving ? "Saving…" : "Log harvest"}
             </button>
@@ -269,7 +288,7 @@ export function HarvestFlow({ batch }: { batch: Batch }) {
         {step === 2 && (
           <Link
             href="/"
-            className="flex h-14 items-center justify-center rounded-2xl bg-amber text-[15px] font-medium text-[#20160a] transition-opacity hover:opacity-90"
+            className="flex h-[46px] items-center justify-center rounded-xl bg-amber text-[14px] font-medium text-[#20160a] transition-opacity hover:opacity-90"
           >
             Back to dashboard
           </Link>

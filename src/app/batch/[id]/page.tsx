@@ -158,7 +158,7 @@ export default async function BatchPage({
       {batch.stage === "light" && batch.status === "active" && (
         <Link
           href={`/batch/${batch.batchCode}/harvest`}
-          className="rise mt-3 flex h-14 items-center justify-center rounded-2xl bg-amber text-[15px] font-medium text-[#20160a] transition-opacity hover:opacity-90"
+          className="rise mt-3 flex h-[46px] items-center justify-center rounded-xl bg-amber text-[14px] font-medium text-[#20160a] transition-opacity hover:opacity-90"
           style={{ animationDelay: "110ms" }}
         >
           Harvest this tray
@@ -191,7 +191,7 @@ export default async function BatchPage({
                       <span className="text-faint"> · </span>
                       <span
                         className={
-                          w.solution === "Nutrient" ? "text-chloro" : "text-dim"
+                          w.solution === "Nutrient" ? "text-accent" : "text-dim"
                         }
                       >
                         {w.solution}

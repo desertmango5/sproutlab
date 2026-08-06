@@ -117,7 +117,7 @@ export function CheckInFlow({
   }
 
   return (
-    <div className="mx-auto flex min-h-app w-full max-w-[560px] flex-col px-5 pt-6 pb-10 sm:px-8">
+    <div className="mx-auto w-full max-w-[560px] px-5 pt-6 pb-10 sm:px-8">
       {/* Progress */}
       <header className="flex items-center justify-between">
         <span className="label-micro">{session} check-in</span>
@@ -129,7 +129,7 @@ export function CheckInFlow({
                 className="h-1 w-6 rounded-full transition-colors duration-300"
                 style={{
                   background:
-                    i <= step ? "var(--color-chloro)" : "var(--color-line)",
+                    i <= step ? "var(--color-accent)" : "var(--color-line)",
                 }}
               />
             ))}
@@ -144,7 +144,7 @@ export function CheckInFlow({
         </div>
       </header>
 
-      <div className="flex-1 pt-10">
+      <div className="pt-10">
         {step === 0 && (
           <section className="rise">
             <h1 className="text-[30px] leading-[1.1] font-medium tracking-[-0.025em]">
@@ -172,7 +172,7 @@ export function CheckInFlow({
 
         {done && (
           <section className="rise pt-10 text-center">
-            <div className="text-[44px] leading-none text-chloro">✓</div>
+            <div className="text-[44px] leading-none text-accent">✓</div>
             <h1 className="mt-6 text-[30px] leading-[1.1] font-medium tracking-[-0.025em]">
               {session} check-in logged
             </h1>
@@ -190,11 +190,11 @@ export function CheckInFlow({
       )}
 
       {/* Advance */}
-      <footer className="safe-b sticky bottom-0 mt-10 bg-bg pt-4">
+      <footer className="safe-b sticky bottom-0 mt-9 bg-bg pt-4">
         {done ? (
           <Link
             href="/"
-            className="flex h-14 items-center justify-center rounded-2xl bg-chloro text-[15px] font-medium text-[#06210a] transition-opacity hover:opacity-90"
+            className="flex h-[46px] items-center justify-center rounded-xl bg-accent text-[14px] font-medium text-accent-ink transition-opacity hover:opacity-90"
           >
             Back to dashboard
           </Link>
@@ -205,7 +205,7 @@ export function CheckInFlow({
                 type="button"
                 onClick={() => setStep((s) => s - 1)}
                 disabled={saving}
-                className="h-14 rounded-2xl border border-line-soft px-6 text-[15px] text-dim transition-colors hover:border-line disabled:opacity-50"
+                className="h-[46px] rounded-xl border border-line-soft px-6 text-[14px] text-dim transition-colors hover:border-line disabled:opacity-50"
               >
                 Back
               </button>
@@ -216,7 +216,7 @@ export function CheckInFlow({
               onClick={() =>
                 step === batches.length ? finish() : setStep((s) => s + 1)
               }
-              className="h-14 flex-1 rounded-2xl bg-chloro text-[15px] font-medium text-[#06210a] transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="h-[46px] flex-1 rounded-xl bg-accent text-[14px] font-medium text-accent-ink transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {saving
                 ? "Saving…"
@@ -395,7 +395,7 @@ function TrayStep({
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[11px] transition-colors ${
                   entry.carry
-                    ? "border-chloro bg-chloro text-[#06210a]"
+                    ? "border-accent bg-accent text-[#06210a]"
                     : "border-line text-transparent"
                 }`}
               >
@@ -413,7 +413,7 @@ function TrayStep({
           <div className="border-t border-line-soft pt-7">
             {entry.advanceTo ? (
               <div className="flex items-center justify-between">
-                <span className="text-[14px] text-chloro">
+                <span className="text-[14px] text-accent">
                   Moving to {stage(entry.advanceTo).label} on save
                 </span>
                 <button
@@ -485,7 +485,7 @@ function TrayStep({
                           onChange({ advanceTo: next.id });
                           setAdvancing(false);
                         }}
-                        className="h-11 flex-1 rounded-xl bg-chloro text-[14px] font-medium text-[#06210a]"
+                        className="h-11 flex-1 rounded-xl bg-accent text-[14px] font-medium text-[#06210a]"
                       >
                         Yes, advance
                       </button>

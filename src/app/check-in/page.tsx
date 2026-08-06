@@ -17,7 +17,7 @@ export default async function CheckInPage() {
         </p>
         <Link
           href="/"
-          className="mt-8 flex h-14 items-center justify-center rounded-2xl border border-line-soft text-[15px] text-dim transition-colors hover:border-line"
+          className="mt-8 flex h-[46px] items-center justify-center rounded-xl border border-line-soft text-[14px] text-dim transition-colors hover:border-line"
         >
           Back to dashboard
         </Link>

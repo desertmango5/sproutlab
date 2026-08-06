@@ -1,19 +1,20 @@
 "use client";
 
 /**
- * Touch-first choice control. Large targets, no hover dependency —
- * this gets used twice a day with wet hands.
+ * Touch-first choice control. Held at 44px rather than the 40px in the
+ * refresh spec — this is the control tapped twice a day at the shelf, and
+ * 44px is the floor both iOS and Android specify.
  */
 export function Segmented<T extends string>({
   options,
   value,
   onChange,
-  accent = "chloro",
+  accent = "accent",
 }: {
   options: readonly T[];
   value: T | null;
   onChange: (v: T) => void;
-  accent?: "chloro" | "amber";
+  accent?: "accent" | "amber";
 }) {
   return (
     <div className="grid auto-cols-fr grid-flow-col gap-1.5">
@@ -25,11 +26,11 @@ export function Segmented<T extends string>({
             type="button"
             onClick={() => onChange(opt)}
             aria-pressed={on}
-            className={`h-12 rounded-xl border text-[14px] font-medium transition-colors duration-200 ${
+            className={`h-11 rounded-[10px] border text-[13px] font-medium transition-colors duration-200 ${
               on
                 ? accent === "amber"
                   ? "border-amber/40 bg-amber/12 text-amber"
-                  : "border-chloro/40 bg-chloro/12 text-chloro"
+                  : "border-accent/40 bg-accent/12 text-accent"
                 : "border-line-soft bg-surface-2 text-dim hover:border-line"
             }`}
           >

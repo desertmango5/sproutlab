@@ -242,12 +242,12 @@ export function NewBatchForm({
         </p>
       )}
 
-      <div className="safe-b sticky bottom-0 mt-10 bg-bg pt-4">
+      <div className="safe-b sticky bottom-0 mt-9 bg-bg pt-4">
         <button
           type="button"
           disabled={!ready || saving}
           onClick={submit}
-          className="h-14 w-full rounded-2xl bg-chloro text-[15px] font-medium text-[#06210a] transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-faint"
+          className="h-[46px] w-full rounded-xl bg-accent text-[14px] font-medium text-accent-ink transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-faint"
         >
           {saving
             ? "Sowing…"

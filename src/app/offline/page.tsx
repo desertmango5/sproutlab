@@ -2,7 +2,7 @@ export default function OfflinePage() {
   return (
     <div className="mx-auto flex min-h-app w-full max-w-[400px] flex-col justify-center px-6 pb-20">
       <span className="text-[15px] font-medium tracking-[-0.02em]">
-        Sprout<span className="text-chloro">Lab</span>
+        Sprout<span className="text-accent">Lab</span>
       </span>
       <h1 className="mt-8 text-[28px] leading-[1.1] font-medium tracking-[-0.025em]">
         No connection
