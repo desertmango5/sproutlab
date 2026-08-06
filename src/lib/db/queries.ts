@@ -66,7 +66,7 @@ const BATCH_SELECT = `
   mediums ( name ),
   batch_stages ( stage, entered_at, weight_lbs, light_hours ),
   waterings ( id, occurred_at, session, person, method, solution, ph, ec, cups ),
-  photos ( id, stage )
+  photos ( id, stage, storage_path, is_primary, taken_at )
 `;
 
 type RawBatch = {
@@ -103,7 +103,13 @@ type RawBatch = {
     ec: number | null;
     cups: string | null;
   }[];
-  photos: { id: string; stage: StageId }[];
+  photos: {
+    id: string;
+    stage: StageId;
+    storage_path: string;
+    is_primary: boolean;
+    taken_at: string;
+  }[];
 };
 
 function shape(raw: RawBatch, action: NextAction, notes: Note[] = []): Batch {
@@ -123,13 +129,24 @@ function shape(raw: RawBatch, action: NextAction, notes: Note[] = []): Batch {
 
   const events: StageEvent[] = [...raw.batch_stages]
     .sort((a, b) => a.entered_at.localeCompare(b.entered_at))
-    .map((e) => ({
-      stage: e.stage,
-      enteredAt: e.entered_at,
-      weightLbs: e.weight_lbs === null ? null : Number(e.weight_lbs),
-      lightHours: e.light_hours === null ? null : Number(e.light_hours),
-      photos: raw.photos.filter((p) => p.stage === e.stage).length,
-    }));
+    .map((e) => {
+      // Primary leads; the rest follow in the order they were taken.
+      const shots = raw.photos
+        .filter((p) => p.stage === e.stage)
+        .sort((a, b) => {
+          if (a.is_primary !== b.is_primary) return a.is_primary ? -1 : 1;
+          return a.taken_at.localeCompare(b.taken_at);
+        });
+
+      return {
+        stage: e.stage,
+        enteredAt: e.entered_at,
+        weightLbs: e.weight_lbs === null ? null : Number(e.weight_lbs),
+        lightHours: e.light_hours === null ? null : Number(e.light_hours),
+        photos: shots.length,
+        photoPaths: shots.map((p) => p.storage_path),
+      };
+    });
 
   return {
     id: raw.id,
@@ -284,6 +301,30 @@ export async function carriedNotesByVariety(): Promise<Record<string, Note[]>> {
       carryForward: true,
       fromBatch: n.batches?.batch_code ?? null,
     });
+  }
+  return out;
+}
+
+/**
+ * The photo bucket is private, so images need short-lived signed URLs.
+ * Generated per request rather than stored — an expired link in the
+ * database would be worse than none.
+ */
+export async function signedPhotoUrls(
+  paths: string[],
+): Promise<Record<string, string>> {
+  if (paths.length === 0) return {};
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.storage
+    .from("batch-photos")
+    .createSignedUrls(paths, 60 * 60);
+
+  if (error) throw new Error(`Signing photos failed: ${error.message}`);
+
+  const out: Record<string, string> = {};
+  for (const item of data ?? []) {
+    if (item.path && item.signedUrl) out[item.path] = item.signedUrl;
   }
   return out;
 }

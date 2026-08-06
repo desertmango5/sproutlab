@@ -15,6 +15,8 @@ export type StageEvent = {
   weightLbs: number | null;
   lightHours: number | null;
   photos: number;
+  /** Storage paths for this stage, primary first. */
+  photoPaths: string[];
 };
 
 export type Watering = {
